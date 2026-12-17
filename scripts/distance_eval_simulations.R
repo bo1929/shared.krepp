@@ -8,7 +8,7 @@ require(data.table)
 require(ggnewscale)
 require(scales)
 
-df <- vroom("./../results/algorithmic_evaluation/all_simulations-results.tsv")
+df <- vroom("./../results/algorithmic_evaluation/all_simulations-results.tsv.xz")
 df <- df %>% mutate(ahigh = grepl("a22", QID, fixed = TRUE))
 
 df %>% filter(!is.na(DIST_EST) & !ahigh) %>%
@@ -77,12 +77,15 @@ sample_n(df, 1000000) %>% filter(!is.na(DIST_EST) & !ahigh) %>%
   ggplot(aes(group=as.factor(DIST_TRUE_BIN))) +
   # facet_wrap(c("DIST_TRUE_BIN"), scales="free") +
   aes(x=DIST_TRUE_BIN, y=DIST_EST) +
-  geom_boxplot(na.rm = TRUE, outliers = FALSE) +
-  stat_summary()+
-  theme_half_open(font_size = 18) +
+  # geom_boxplot(na.rm = TRUE, outliers = FALSE) +
+  geom_abline(color="red") +
+  stat_summary(fun.y = mean,
+               fun.ymin = function(x) mean(x) - sd(x), 
+               fun.ymax = function(x) mean(x) + sd(x), 
+               geom = "pointrange", size=0.3) +
+  theme_half_open(font_size = 22) +
   background_grid() +
   coord_cartesian(xlim = c(0, 30/150)) +
-  geom_abline(color="red") +
   labs(x="True distance", y="Estimated distance")
 ggsave2("../figures/simulation-mean_HD_wrt_bin-per_read.pdf", width = 4, height = 3)
 
